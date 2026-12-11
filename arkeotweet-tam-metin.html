@@ -255,13 +255,44 @@ a{color:inherit;text-decoration:none}
 .lb-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(15,20,25,.75);color:#fff;display:grid;place-items:center;cursor:pointer}
 .lb-close .ic{width:20px;height:20px}
 
+/* ---------- ADHD mode dock ---------- */
+.adhd-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:700;font-size:14px;flex:none}
+.adhd-btn:hover{background:var(--panel-hover)}
+.adhd-btn .ic{width:18px;height:18px}
+.adhd-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.dock{
+  position:fixed; z-index:15; right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); width:min(380px, calc(100vw - 32px));
+  background:var(--bg); border:1px solid var(--border); border-radius:16px; overflow:hidden;
+  box-shadow:0 8px 28px rgba(0,0,0,.22);
+}
+.dock.big{width:min(640px, calc(100vw - 32px))}
+.dock-bar{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 12px}
+.dock-bar b{font-size:14px;flex:none;margin-right:4px}
+.dock-bar select{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:5px 10px;font-size:14px;cursor:pointer}
+.dock-bar .icon-btn{width:32px;height:32px}
+.dock-bar .icon-btn .ic{width:18px;height:18px}
+.dock-custom{display:flex;gap:6px;padding:0 8px 8px}
+.dock-custom input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:6px 12px;font:inherit;font-size:14px;color:var(--text)}
+.dock-custom button{border:0;border-radius:999px;padding:6px 14px;background:var(--text);color:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
+.dock-video{aspect-ratio:16/9;background:#000;width:100%}
+.dock-video iframe{display:block;width:100%;height:100%;border:0}
+.dock-hint{margin:0;padding:8px 12px 10px;font-size:13px;line-height:17px;color:var(--muted)}
+.dock-hint code{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--text)}
+body.adhd-on .main{padding-bottom:calc(var(--dock-h, 0px) + 16px)}
+body.adhd-on .side{max-height:calc(100vh - var(--dock-h, 0px) - 32px)}
+
 /* ---------- responsive ---------- */
 @media (min-width:1100px){
   .nav{width:259px;align-items:flex-start}
   .nav .label,.me .who{display:block}
   .jump{display:none}
 }
-@media (max-width:1099px){ .side{display:none} }
+@media (max-width:1099px){
+  .side{display:none}
+  .dock,.dock.big{left:0;right:0;bottom:0;width:auto;border-radius:16px 16px 0 0;border-inline:0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .dock-video{width:min(100%, calc(36vh * 16 / 9));margin-inline:auto}
+  .dock [data-act="dock-size"]{display:none}
+}
 @media (max-width:699px){
   .nav{display:none}
   .main{border-inline:0}
@@ -279,6 +310,7 @@ a{color:inherit;text-decoration:none}
     <a class="nav-item" href="#top" data-act="top"><svg class="ic" data-ic="home"></svg><span class="label">Başa dön</span></a>
     <a class="nav-item" href="#bolumler" data-act="chapters"><svg class="ic" data-ic="book"></svg><span class="label">Bölümler</span></a>
     <button class="nav-item" type="button" data-act="saved" aria-pressed="false"><svg class="ic" data-ic="bookmark"></svg><span class="label">Kaydedilenler</span></button>
+    <button class="nav-item" type="button" data-act="adhd" aria-pressed="false"><svg class="ic" data-ic="gamepad"></svg><span class="label">ADHD modu</span></button>
     <div class="me"><img data-ava alt=""><div class="who"><b>ArkeoTweet</b><span>@arkeotweet</span></div></div>
   </nav>
 
@@ -287,6 +319,7 @@ a{color:inherit;text-decoration:none}
       <div class="bar-row">
         <img class="bar-ava" data-ava alt="">
         <div class="bar-title"><h1 id="barTitle">Bölüm 6</h1><p id="barSub"></p></div>
+        <button class="adhd-btn" type="button" data-act="adhd" aria-pressed="false" title="ADHD modu: okurken köşede sessiz bir oyun videosu oynar"><svg class="ic" data-ic="gamepad"></svg><span>ADHD</span></button>
         <button class="icon-btn" type="button" data-act="saved" aria-pressed="false" aria-label="Yalnızca kaydettiğim tweet'leri göster" title="Kaydedilenler"><svg class="ic" data-ic="bookmark"></svg></button>
       </div>
       <div class="progress" aria-hidden="true"><span id="progress"></span></div>
@@ -338,6 +371,28 @@ a{color:inherit;text-decoration:none}
     <p class="fine">Metin kitaptandır; tweet'ler cümle sınırlarından bölündü. Alt bölüm başlıkları kitapta yok, okumayı kolaylaştırmak için eklendi. Sayfa numaraları kitabın baskısıyla aynıdır.</p>
   </aside>
 </div>
+
+<aside class="dock" id="dock" aria-label="ADHD modu videosu" hidden>
+  <div class="dock-bar">
+    <b>ADHD modu</b>
+    <select id="dockSel" aria-label="Video seç">
+      <option value="aykut">Aykut Elmas kolajı</option>
+      <option value="sub">Subway Surfers</option>
+      <option value="mc">Minecraft parkur</option>
+      <option value="sand">Kinetik kum</option>
+      <option value="custom">Kendi videom…</option>
+    </select>
+    <button class="icon-btn" type="button" data-act="dock-size" aria-pressed="false" aria-label="Videoyu büyüt" title="Büyüt / küçült"></button>
+    <button class="icon-btn" type="button" data-act="adhd-off" aria-label="ADHD modunu kapat" title="Kapat"><svg class="ic" data-ic="x"></svg></button>
+  </div>
+  <form class="dock-custom" id="dockCustom" hidden>
+    <input id="dockUrl" type="text" inputmode="url" placeholder="YouTube bağlantısını yapıştır" aria-label="YouTube bağlantısı">
+    <button type="submit">Oynat</button>
+  </form>
+  <div class="dock-video"><iframe id="dockFrame" title="ADHD modu videosu" src="about:blank"
+    allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  <p class="dock-hint" id="dockHint" hidden>Sayfa dosya olarak açıldığı için YouTube videoyu oynatmayabilir. <code>http://localhost:8000/arkeotweet-tam-metin.html</code> adresinden aç.</p>
+</aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Görsel" hidden>
@@ -2137,7 +2192,10 @@ const ICONS = {
   layers: '<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
   down: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
   note: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
-  x: '<path d="M18 6 6 18M6 6l12 12"/>'
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  gamepad: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4a2 2 0 0 1 1.4-.6h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.3a4 4 0 0 0-4-3.7z"/>',
+  max: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  min: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>'
 };
 const ic = name => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 const AVATAR = "data:image/svg+xml," + encodeURIComponent(
@@ -2304,6 +2362,9 @@ document.addEventListener("click", e => {
   if (act === "top") { e.preventDefault(); goTo("top"); return; }
   if (act === "chapters") { e.preventDefault(); scrollToEl($("#bolumler")); return; }
   if (act === "saved") { savedOnly = !savedOnly; applyFilter(); scrollToEl($("#top")); return; }
+  if (act === "adhd") { setAdhd(!adhdOn); return; }
+  if (act === "adhd-off") { setAdhd(false); return; }
+  if (act === "dock-size") { setDockBig(!dock.classList.contains("big")); return; }
   if (t.id === "resume") { const id = t.dataset.target; t.hidden = true; goTo(id); flash(document.getElementById(id)); return; }
 
   if (t.classList.contains("tab")) {
@@ -2377,6 +2438,67 @@ function savePosition() {
 }
 addEventListener("scroll", onScroll, { passive: true });
 addEventListener("resize", onScroll);
+
+/* ---------- ADHD mode: a muted gameplay video docked beside the text ---------- */
+// random: start each session at a random point (fine for gameplay, not for sketches)
+const VIDEOS = {
+  aykut: { id: "t8iAE1Xj15E", random: false },  // Çoktan Seçmeli & Bağımsız Konulu Videolar Kolajı, Aykut Elmas
+  sub: { id: "OYqBLPc01Dg", random: true },     // Subway Surfers, 1 saat, telifsiz
+  mc: { id: "0c4KWfPhgWA", random: true },      // Minecraft parkur, 1 saat, telifsiz
+  sand: { id: "Kta9uDyeRh0", random: true }     // Kinetik kum kesme, 1 saat
+};
+const dock = $("#dock"), frame = $("#dockFrame"), dockSel = $("#dockSel");
+let adhdOn = false;
+
+function ytId(s) {
+  s = (s || "").trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+function loadVideo() {
+  const custom = dockSel.value === "custom";
+  const preset = VIDEOS[dockSel.value];
+  const id = custom ? store.get("adhd-custom", null) : preset.id;
+  $("#dockCustom").hidden = !custom;
+  if (!id) { frame.src = "about:blank"; $("#dockUrl").focus(); return; }
+  const start = !custom && preset.random ? Math.floor(Math.random() * 2400) : 0;
+  frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&start=${start}&rel=0&playsinline=1`;
+}
+function syncDockHeight() {
+  document.documentElement.style.setProperty("--dock-h", adhdOn ? dock.offsetHeight + "px" : "0px");
+}
+function setAdhd(on) {
+  adhdOn = on;
+  dock.hidden = !on;
+  document.body.classList.toggle("adhd-on", on);
+  document.querySelectorAll('[data-act="adhd"]').forEach(b => b.setAttribute("aria-pressed", on));
+  if (on) loadVideo(); else frame.src = "about:blank";
+  store.set("adhd", on);
+  syncDockHeight();
+}
+function setDockBig(big) {
+  dock.classList.toggle("big", big);
+  const b = dock.querySelector('[data-act="dock-size"]');
+  b.innerHTML = ic(big ? "min" : "max");
+  b.setAttribute("aria-pressed", big);
+  b.setAttribute("aria-label", big ? "Videoyu küçült" : "Videoyu büyüt");
+  store.set("adhd-big", big);
+}
+dockSel.addEventListener("change", () => { store.set("adhd-video", dockSel.value); loadVideo(); });
+$("#dockCustom").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = ytId($("#dockUrl").value);
+  if (!id) { toast("Bu bir YouTube bağlantısına benzemiyor"); return; }
+  store.set("adhd-custom", id); loadVideo(); toast("Video yüklendi");
+});
+new ResizeObserver(syncDockHeight).observe(dock);
+
+const savedVideo = store.get("adhd-video", "aykut");
+dockSel.value = [...dockSel.options].some(o => o.value === savedVideo) ? savedVideo : "aykut";
+setDockBig(store.get("adhd-big", false));
+$("#dockHint").hidden = location.protocol !== "file:";
+if (store.get("adhd", false)) setAdhd(true);
 
 /* ---------- boot ---------- */
 renderTabs();
